@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Project Feasibility — Quick Assessment</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f3; color: #1a1a18; font-size: 14px; line-height: 1.55; padding-bottom: 80px; }
+  @media print { body { background: white; padding-bottom: 0; } .no-print { display: none !important; } }
+
+  .container { max-width: 880px; margin: 0 auto; padding: 1.5rem 1.25rem; }
+
+  /* Header */
+  .doc-header { background: white; border-radius: 12px; padding: 22px 26px; margin-bottom: 1.25rem; border: 0.5px solid #ddd; }
+  .doc-header h1 { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+  .doc-header .sub { font-size: 13px; color: #6b6b68; margin-bottom: 12px; }
+  .quick-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 11px; font-weight: 600; color: #6b6b68; text-transform: uppercase; letter-spacing: 0.04em; }
+  .field input, .field select, .field textarea {
+    font-size: 13px; padding: 8px 11px; border: 0.5px solid #d0d0cc;
+    border-radius: 8px; background: white; color: #1a1a18;
+    font-family: inherit; outline: none; transition: all 0.15s;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: #1a1a18; }
+  .field select { cursor: pointer; }
+
+  /* Killer trigger highlight */
+  .field select.killer { background: #FCEBEB; border-color: #E24B4A; color: #791F1F; font-weight: 500; }
+  .field select.warn { background: #FAEEDA; border-color: #EF9F27; color: #633806; font-weight: 500; }
+  .field select.good { background: #EAF3DE; border-color: #97C459; color: #27500A; font-weight: 500; }
+
+  /* Sections */
+  .section { background: white; border-radius: 12px; margin-bottom: 1.25rem; border: 0.5px solid #ddd; overflow: hidden; }
+  .sec-head { display: flex; align-items: center; gap: 12px; padding: 14px 22px; border-bottom: 0.5px solid #e8e8e4; }
+  .sec-head .num { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+  .sec-head h2 { font-size: 16px; font-weight: 600; }
+  .sec-head .sub-h { font-size: 12px; color: #888; margin-left: auto; }
+
+  .sec-data .sec-head { background: #EBF3FB; }
+  .sec-data .num { background: #0C447C; color: white; }
+  .sec-data h2 { color: #0C447C; }
+
+  .sec-hw .sec-head { background: #E1F5EE; }
+  .sec-hw .num { background: #085041; color: white; }
+  .sec-hw h2 { color: #085041; }
+
+  .sec-model .sec-head { background: #EEEDFE; }
+  .sec-model .num { background: #3C3489; color: white; }
+  .sec-model h2 { color: #3C3489; }
+
+  .sec-biz .sec-head { background: #FAEEDA; }
+  .sec-biz .num { background: #854F0B; color: white; }
+  .sec-biz h2 { color: #854F0B; }
+
+  .sec-body { padding: 18px 22px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+  /* Question hint */
+  .q-hint { font-size: 11px; color: #999; margin-top: 3px; font-style: italic; }
+  .q-flag { font-size: 11px; margin-top: 4px; display: none; padding: 4px 8px; border-radius: 6px; font-weight: 500; }
+  .q-flag.show { display: inline-block; }
+  .q-flag.killer { background: #FCEBEB; color: #791F1F; }
+  .q-flag.warn { background: #FAEEDA; color: #633806; }
+
+  /* Actions */
+  .actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 1rem; flex-wrap: wrap; }
+  button { font-family: inherit; cursor: pointer; }
+  .btn-outline { background: white; border: 0.5px solid #ccc; color: #5a5a58; border-radius: 8px; padding: 9px 18px; font-size: 13px; font-weight: 500; }
+  .btn-outline:hover { background: #f5f5f3; }
+  .btn-primary { background: #1a1a18; border: none; color: white; border-radius: 8px; padding: 9px 18px; font-size: 13px; font-weight: 500; }
+  .btn-primary:hover { background: #333; }
+  .btn-submit { background: linear-gradient(135deg, #3266ad 0%, #185FA5 100%); color: white; border: none; border-radius: 10px; padding: 14px 40px; font-size: 15px; font-weight: 700; letter-spacing: 0.02em; box-shadow: 0 4px 14px rgba(50, 102, 173, 0.35); transition: all 0.15s; }
+  .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(50, 102, 173, 0.45); }
+  .btn-submit:active { transform: translateY(0); }
+  .submit-zone { background: white; border: 2px dashed #185FA5; border-radius: 12px; padding: 22px; margin: 1.5rem 0; text-align: center; }
+  .submit-zone p { color: #6b6b68; font-size: 13px; margin-bottom: 12px; }
+
+  /* Summary Modal */
+  .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 100; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 30px 16px; }
+  .modal-backdrop.show { display: flex; }
+  .modal { background: white; border-radius: 16px; width: 100%; max-width: 720px; box-shadow: 0 20px 60px rgba(0,0,0,0.25); overflow: hidden; }
+  .modal-head { padding: 22px 26px 14px; border-bottom: 0.5px solid #e8e8e4; display: flex; align-items: center; justify-content: space-between; }
+  .modal-head h2 { font-size: 17px; font-weight: 600; }
+  .modal-close { background: transparent; border: none; font-size: 22px; color: #888; cursor: pointer; line-height: 1; padding: 4px 10px; border-radius: 6px; }
+  .modal-close:hover { background: #f5f5f3; color: #1a1a18; }
+  .modal-body { padding: 0; }
+  .big-verdict { padding: 28px 26px; text-align: center; border-bottom: 0.5px solid #e8e8e4; }
+  .big-verdict.go { background: linear-gradient(135deg, #EAF3DE 0%, #F4FAEB 100%); }
+  .big-verdict.cond { background: linear-gradient(135deg, #FAEEDA 0%, #FCF6E8 100%); }
+  .big-verdict.stop { background: linear-gradient(135deg, #FCEBEB 0%, #FDF3F3 100%); }
+  .big-emoji { font-size: 56px; line-height: 1; margin-bottom: 8px; }
+  .big-text { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
+  .big-text.go { color: #3B6D11; }
+  .big-text.cond { color: #854F0B; }
+  .big-text.stop { color: #A32D2D; }
+  .big-score { font-size: 14px; color: #6b6b68; font-weight: 500; }
+  .summary-section { padding: 18px 26px; border-bottom: 0.5px solid #e8e8e4; }
+  .summary-section:last-child { border-bottom: none; }
+  .summary-section h3 { font-size: 13px; font-weight: 700; color: #6b6b68; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; }
+  .pillar-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 0.5px solid #f0f0ee; }
+  .pillar-row:last-child { border-bottom: none; }
+  .pillar-row .pname { flex: 1; font-size: 14px; font-weight: 500; }
+  .pillar-row .pscore { font-size: 15px; font-weight: 700; min-width: 60px; text-align: right; }
+  .pillar-row .pscore.high { color: #3B6D11; }
+  .pillar-row .pscore.mid { color: #854F0B; }
+  .pillar-row .pscore.low { color: #A32D2D; }
+  .pbar { width: 80px; height: 6px; background: #e8e8e4; border-radius: 3px; overflow: hidden; flex-shrink: 0; }
+  .pbar-fill { height: 100%; border-radius: 3px; transition: width 0.5s ease; }
+  .summary-blockers { background: #FCEBEB; border-radius: 8px; padding: 12px 14px; margin-top: 8px; }
+  .summary-blockers.warn { background: #FAEEDA; }
+  .summary-blockers.good { background: #EAF3DE; }
+  .summary-blockers h4 { font-size: 12px; font-weight: 700; color: #791F1F; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .summary-blockers.warn h4 { color: #633806; }
+  .summary-blockers.good h4 { color: #27500A; }
+  .summary-blockers ul { margin: 0 0 0 18px; font-size: 13px; color: #791F1F; line-height: 1.6; }
+  .summary-blockers.warn ul { color: #633806; }
+  .summary-blockers.good ul { color: #27500A; }
+  .roi-summary { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .roi-cell { background: #f8f8f6; border-radius: 8px; padding: 12px 14px; border: 0.5px solid #e8e8e4; }
+  .roi-cell .rcl { font-size: 11px; color: #6b6b68; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  .roi-cell .rcv { font-size: 20px; font-weight: 700; margin-top: 4px; color: #1a1a18; word-break: break-word; }
+  .roi-cell .rch { font-size: 11px; color: #6b6b68; margin-top: 4px; font-style: italic; }
+  .roi-cell.highlight { background: #EBF3FB; border-color: #B5D4F4; }
+  .roi-cell.highlight .rcv { color: #0C447C; font-size: 24px; }
+  .roi-cell.highlight-npv { background: #E1F5EE; border-color: #9FE1CB; }
+  .roi-cell.highlight-npv .rcv { color: #085041; font-size: 24px; }
+  .roi-cell.highlight-irr { background: #EEEDFE; border-color: #CECBF6; }
+  .roi-cell.highlight-irr .rcv { color: #3C3489; font-size: 24px; }
+  .finance-meta { font-size: 12px; color: #6b6b68; margin-bottom: 12px; padding: 8px 12px; background: #fafaf8; border-radius: 6px; border-left: 3px solid #d0d0cc; }
+  .recommendation { background: #1a1a18; color: white; padding: 16px 26px; }
+  .recommendation h3 { color: #aaa; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+  .recommendation p { font-size: 14px; line-height: 1.6; }
+  .modal-foot { padding: 14px 26px; background: #fafaf8; display: flex; gap: 10px; justify-content: flex-end; }
+
+  @media (max-width: 600px) {
+    .grid-2, .grid-3, .quick-info { grid-template-columns: 1fr; }
+    .verdict-text { font-size: 22px; }
+    .verdict-emoji { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="doc-header">
+    <h1>AI Project Feasibility — Quick Assessment</h1>
+    <p class="sub">Answer the dropdowns below. Click Submit to generate the full report including NPV and IRR.</p>
+    <div class="quick-info">
+      <div class="field"><label>Project name</label><input type="text" id="proj-name" placeholder="e.g. Customer churn prediction"></div>
+      <div class="field"><label>Owner</label><input type="text" placeholder="Name / team"></div>
+      <div class="field"><label>Initial investment (THB)</label><input type="number" id="budget" value="7000000"></div>
+      <div class="field"><label>Annual benefit (THB)</label><input type="number" id="benefit" value="17500000"></div>
+      <div class="field"><label>Annual running cost (THB)</label><input type="number" id="opex" value="1500000"></div>
+      <div class="field"><label>Project horizon (years)</label>
+        <select id="horizon">
+          <option value="0.5">6 months</option>
+          <option value="1">1 year</option>
+          <option value="1.5">1.5 years</option>
+          <option value="2">2 years</option>
+          <option value="2.5">2.5 years</option>
+          <option value="3" selected>3 years</option>
+          <option value="3.5">3.5 years</option>
+          <option value="4">4 years</option>
+          <option value="4.5">4.5 years</option>
+          <option value="5">5 years</option>
+        </select>
+      </div>
+      <div class="field"><label>Discount rate (%)</label><input type="number" id="discount" value="8" step="0.5" min="0" max="50"></div>
+    </div>
+  </div>
+
+  <!-- DATA PILLAR -->
+  <div class="section sec-data">
+    <div class="sec-head">
+      <div class="num">1</div>
+      <h2>Data preparation</h2>
+      <span class="sub-h">4 questions</span>
+    </div>
+    <div class="sec-body">
+      <div class="grid-2">
+        <div class="field">
+          <label>Data availability</label>
+          <select id="q-data-avail" onchange="evaluate()">
+            <option value="">Select...</option>
+            <option value="3" data-label="Ready now — clean and accessible">Ready now — clean and accessible</option>
+            <option value="2" data-label="Available but needs cleaning">Available but needs cleaning</option>
+            <option value="1" data-label="Partial — significant gaps">Partial — significant gaps</option>
+            <option value="0" data-label="Not yet collected" data-killer="No data available — project cannot start">Not yet collected</option>
+          </select>
+          <div class="q-flag" id="f-q-data-avail"></div>
+        </div>
+        <div class="field">
+          <label>Data volume (sample size)</label>
+          <select id="q-data-volume" onchange="evaluate()">
+            <option value="">Select...</option>
+            <option value="3">Large (>100K rows / >100 GB)</option>
+            <option value="2">Medium (10K–100K rows)</option>
+            <option value="1">Small (1K–10K rows)</option>
+            <option value="0" data-killer="Data volume too small for reliable ML model">Very small (&lt;1K rows)</option>
+          </select>
+          <div class="q-flag" id="f-q-data-volume"></div>
+        </div>
+        <div class="field">
+          <label>Data quality</label>
+          <select id="q-data-quality" onchange="evaluate()">
+            <option value="">Select...</option>
+            <option value="3">High — validated, labeled, structured</option>
+            <option value="2">Medium — some cleaning needed</option>
+            <option value="1">Low — major quality issues</option>
+            <option value="0" data-killer="Data quality too poor to train reliable model">Unreliable / unusable</option>
+          </select>
+          <div class="q-flag" id="f-q-data-quality"></div>
+        </div>
+        <div class="field">
+          <label>Privacy / compliance</label>
+          <select id="q-data-privacy" onchange="evaluate()">
+            <option value="">Select...</option>
+            <option value="3">No sensitive data / fully compliant</option>
+            <option value="2">PII present but governance in place</option>
+            <option value="1">PII present, governance unclear</option>
+            <option value="0" data-killer="Legal / compliance blocker (PDPA / GDPR violation risk)">Legal blocker exists</option>
+          </select>
+          <div class="q-flag" id="f-q-data-privacy"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HARDWARE PILLAR -->
+  <div class="section sec-hw">
+    <div class="sec-head">
+      <div class="num">2</div>
+      <h2>Hardware preparation</h2>
+      <span class="sub-h">3 questions</span>
+    </div>
+    <div class="sec-body">
+      <div class="grid-3">
+        <div class="field">
+          <label>Infrastructure readiness</label>
+          <select id="q-hw-infra" onchange="evaluate()">
+            <option value="">Select...</option>
+            <option value="3">Cloud or GPU ready to use</option>
+            <option value="2">Needs setup — 2–4 weeks</option>
+            <option value="1">Needs procurement — 1–3 months</option>
+            <option value="0" data-killer="No infrastructure path identified">None — no budget or path</option>
+          </select>
+          <div class="q-flag" id="f-q-hw-infra"></div>
+        </div>
+        <div class="field">
+          <label>Compute requirement vs budget</label>
+          <select id="q-hw-compute" onchange="evaluate()">
+            <option value="">Select...</option>
+            <option value="3">CPU / inference-only — low cost</option>
+            <option value="2">Single GPU — moderate cost</option>
+            <option value="1">Multi-GPU training — high cost</option>
+            <option value="0" data-killer="Compute cost exceeds budget by 3×+">Cluster needed — cost prohibitive</option>
+          </select>
+          <div class="q-flag" id="f-q-hw-compute"></div>
+        </div>
+        <div class="field">
+          <label>Production deployment plan</label>
+          <select id="q-hw-deploy" onchange="evaluate()">
+            <option value="">Select...</option>
+            <option value="3">MLOps platform already in place</option>
+            <option value="2">Plan exists, needs build-out</option>
+            <option value="1">No plan yet — research stage</option>
+            <option value="0" data-killer="No production path — model will sit on a shelf">Model will not be deployed</option>
+          </select>
+          <div class="q-flag" id="f-q-hw-deploy"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODEL PILLAR -->
+  <div class="section sec-model">
+    <div class="sec-head">
+      <div class="num">3</div>
+      <h2>Model preparation</h2>
+      <span class="sub-h">4 questions</span>
+    </div>
+    <div class="sec-body">
+      <div class="grid-2">
+        <div class="field">
+          <label>Team ML expertise</label>
+          <select id="q-model-team" onchange="evaluate()">
+            <option value="">Select...</option>
+            <option value="3">In-house ML team with experience</option>
+            <option value="2">Mix of in-house + consultants</option>
+            <option value="1">External vendor only</option>
+            <option value="0" data-killer="No ML expertise — high failure risk">No ML capability at all</option>
+          </select>
+          <div class="q-flag" id="f-q-model-team"></div>
+        </div>
+        <div class="field">
+          <label>Problem type fit</label>
+          <select id="q-model-fit" onchange="evaluate()">
+            <option value="">Select...</option>
+            <option value="3">Well-known problem (proven solutions exist)</option>
+            <option value="2">Variant of common problem</option>
+            <option value="1">Novel — research required</option>
+            <option value="0" data-killer="No proven ML approach exists for this problem">Unsolved by AI today</option>
+          </select>
+          <div class="q-flag" id="f-q-model-fit"></div>
+        </div>
+        <div class="field">
+          <label>Success metric clarity</label>
+          <select id="q-model-metric" onchange="evaluate()">
+            <option value="">Select...</option>
+            <option value="3">Clear, measurable, business-aligned</option>
+            <option value="2">Defined but needs refinement</option>
+            <option value="1">Vague / multiple competing metrics</option>
+            <option value="0" data-killer="No success criteria — cannot tell if project worked">Undefined / unmeasurable</option>
+          </select>
+          <div class="q-flag" id="f-q-model-metric"></div>
+        </div>
+        <div class="field">
+          <label>Accuracy threshold needed</label>
+          <select id="q-model-acc" onchange="evaluate()">
+            <option value="">Select...</option>
+            <option value="3">Realistic (70–90%) — standard ML range</option>
+            <option value="2">Stretch goal (90–95%) — challenging</option>
+            <option value="1">Very high (95–99%) — high risk</option>
+            <option value="0" data-killer="Unrealistic accuracy target — almost certainly unachievable">Near-perfect (99%+) required</option>
+          </select>
+          <div class="q-flag" id="f-q-model-acc"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BUSINESS PILLAR -->
+  <div class="section sec-biz">
+    <div class="sec-head">
+      <div class="num">4</div>
+      <h2>Business viability</h2>
+      <span class="sub-h">3 questions</span>
+    </div>
+    <div class="sec-body">
+      <div class="grid-3">
+        <div class="field">
+          <label>Executive sponsorship</label>
+          <select id="q-biz-sponsor" onchange="evaluate()">
+            <option value="">Select...</option>
+            <option value="3">Strong sponsor + budget committed</option>
+            <option value="2">Sponsor identified, budget pending</option>
+            <option value="1">Interested party only, no commitment</option>
+            <option value="0" data-killer="No executive sponsor — project will not survive contention">No sponsor at all</option>
+          </select>
+          <div class="q-flag" id="f-q-biz-sponsor"></div>
+        </div>
+        <div class="field">
+          <label>End-user adoption readiness</label>
+          <select id="q-biz-users" onchange="evaluate()">
+            <option value="">Select...</option>
+            <option value="3">Users requested this, eager to adopt</option>
+            <option value="2">Users open, need change management</option>
+            <option value="1">Users skeptical, resistance expected</option>
+            <option value="0" data-killer="Active user resistance — model will not be used">Users will reject the tool</option>
+          </select>
+          <div class="q-flag" id="f-q-biz-users"></div>
+        </div>
+        <div class="field">
+          <label>Alternative simpler solution exists?</label>
+          <select id="q-biz-alt" onchange="evaluate()">
+            <option value="">Select...</option>
+            <option value="3">No — AI is genuinely needed</option>
+            <option value="2">Possible but AI gives clear edge</option>
+            <option value="1">Yes — but stakeholders prefer AI</option>
+            <option value="0" data-killer="A simple rule-based solution works just as well — AI is over-engineering">Yes — rules / SQL would do the job</option>
+          </select>
+          <div class="q-flag" id="f-q-biz-alt"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBMIT BUTTON -->
+  <div class="submit-zone no-print">
+    <p>Once you've answered the questions, click below for the full feasibility report</p>
+    <button class="btn-submit" onclick="submitAssessment()">📋 Submit & Generate Report</button>
+  </div>
+
+  <div class="actions no-print">
+    <button class="btn-outline" onclick="window.print()">🖨 Print / export PDF</button>
+    <button class="btn-primary" onclick="resetAll()">Reset</button>
+  </div>
+
+</div>
+
+<!-- SUMMARY MODAL -->
+<div class="modal-backdrop" id="modal-backdrop" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>📊 Feasibility Assessment Report</h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="big-verdict" id="big-verdict">
+        <div class="big-emoji" id="big-emoji">⏳</div>
+        <div class="big-text" id="big-text">Pending</div>
+        <div class="big-score" id="big-score">Score: —</div>
+      </div>
+
+      <div class="summary-section">
+        <h3>Project info</h3>
+        <div id="proj-info" style="font-size:14px;line-height:1.7"></div>
+      </div>
+
+      <div class="summary-section">
+        <h3>Pillar scores</h3>
+        <div class="pillar-row">
+          <span class="pname">1. Data preparation</span>
+          <div class="pbar"><div class="pbar-fill" id="bar-data"></div></div>
+          <span class="pscore" id="score-data">—</span>
+        </div>
+        <div class="pillar-row">
+          <span class="pname">2. Hardware preparation</span>
+          <div class="pbar"><div class="pbar-fill" id="bar-hw"></div></div>
+          <span class="pscore" id="score-hw">—</span>
+        </div>
+        <div class="pillar-row">
+          <span class="pname">3. Model preparation</span>
+          <div class="pbar"><div class="pbar-fill" id="bar-model"></div></div>
+          <span class="pscore" id="score-model">—</span>
+        </div>
+        <div class="pillar-row">
+          <span class="pname">4. Business viability</span>
+          <div class="pbar"><div class="pbar-fill" id="bar-biz"></div></div>
+          <span class="pscore" id="score-biz">—</span>
+        </div>
+      </div>
+
+      <div class="summary-section">
+        <h3>Financial summary</h3>
+        <div class="finance-meta" id="finance-meta"></div>
+        <div class="roi-summary">
+          <div class="roi-cell"><div class="rcl">Initial investment</div><div class="rcv" id="sum-invest">—</div></div>
+          <div class="roi-cell"><div class="rcl">Total net benefit</div><div class="rcv" id="sum-benefit">—</div></div>
+          <div class="roi-cell"><div class="rcl">Net return (undiscounted)</div><div class="rcv" id="sum-net">—</div></div>
+          <div class="roi-cell highlight"><div class="rcl">ROI</div><div class="rcv" id="sum-roi">—</div></div>
+          <div class="roi-cell"><div class="rcl">Payback period</div><div class="rcv" id="sum-payback">—</div></div>
+          <div class="roi-cell"><div class="rcl">Annual net cash flow</div><div class="rcv" id="sum-annual">—</div></div>
+          <div class="roi-cell highlight-npv"><div class="rcl">Net present value (NPV)</div><div class="rcv" id="sum-npv">—</div><div class="rch" id="sum-npv-hint"></div></div>
+          <div class="roi-cell highlight-irr"><div class="rcl">Internal rate of return (IRR)</div><div class="rcv" id="sum-irr">—</div><div class="rch" id="sum-irr-hint"></div></div>
+        </div>
+      </div>
+
+      <div class="summary-section" id="summary-issues-section" style="display:none">
+        <h3>Key findings</h3>
+        <div class="summary-blockers" id="summary-issues">
+          <h4 id="summary-issues-title"></h4>
+          <ul id="summary-issues-list"></ul>
+        </div>
+      </div>
+
+      <div class="recommendation">
+        <h3>Recommendation</h3>
+        <p id="recommendation-text">—</p>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-outline" onclick="window.print()">🖨 Print report</button>
+      <button class="btn-primary" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const questions = {
+    data: ['q-data-avail', 'q-data-volume', 'q-data-quality', 'q-data-privacy'],
+    hw: ['q-hw-infra', 'q-hw-compute', 'q-hw-deploy'],
+    model: ['q-model-team', 'q-model-fit', 'q-model-metric', 'q-model-acc'],
+    biz: ['q-biz-sponsor', 'q-biz-users', 'q-biz-alt']
+  };
+
+  function fmtMoney(v) {
+    const a = Math.abs(v), s = v < 0 ? '-฿' : '฿';
+    if (a >= 1000000) return s + (a / 1000000).toFixed(2) + 'M';
+    if (a >= 1000) return s + Math.round(a / 1000) + 'K';
+    return s + Math.round(a);
+  }
+
+  // Net Present Value: handles fractional years by treating as continuous periods
+  // For horizons like 0.5, 1.5, 2.5 etc, we use whole-year cash flows plus a prorated partial year
+  function calcNPV(initialInvestment, annualNetCashFlow, years, discountRatePct) {
+    const r = discountRatePct / 100;
+    let npv = -initialInvestment;
+    const wholeYears = Math.floor(years);
+    const fraction = years - wholeYears;
+    // Full year cash flows
+    for (let t = 1; t <= wholeYears; t++) {
+      npv += annualNetCashFlow / Math.pow(1 + r, t);
+    }
+    // Partial year (e.g., 0.5 = 6 months of cash flow at end of period)
+    if (fraction > 0) {
+      const partialCashFlow = annualNetCashFlow * fraction;
+      const t = wholeYears + fraction;
+      npv += partialCashFlow / Math.pow(1 + r, t);
+    }
+    return npv;
+  }
+
+  // Internal Rate of Return: discount rate that makes NPV = 0
+  // Uses bisection method - reliable and simple
+  function calcIRR(initialInvestment, annualNetCashFlow, years) {
+    // If annual cash flow is negative or zero, no positive IRR exists
+    if (annualNetCashFlow <= 0) return null;
+    // Total undiscounted cash recovered over horizon
+    const totalCash = annualNetCashFlow * years;
+    // If total doesn't even recover investment, IRR is negative
+    if (totalCash < initialInvestment) {
+      let lo = -0.99, hi = 0;
+      for (let i = 0; i < 100; i++) {
+        const mid = (lo + hi) / 2;
+        const npv = calcNPV(initialInvestment, annualNetCashFlow, years, mid * 100);
+        if (Math.abs(npv) < 1) return mid * 100;
+        if (npv > 0) hi = mid; else lo = mid;
+      }
+      return (lo + hi) / 2 * 100;
+    }
+    // Search in positive range
+    let lo = 0, hi = 10; // 0% to 1000%
+    for (let i = 0; i < 100; i++) {
+      const mid = (lo + hi) / 2;
+      const npv = calcNPV(initialInvestment, annualNetCashFlow, years, mid * 100);
+      if (Math.abs(npv) < 1) return mid * 100;
+      if (npv > 0) lo = mid; else hi = mid;
+    }
+    return (lo + hi) / 2 * 100;
+  }
+
+  function getPillarScore(ids) {
+    let total = 0, count = 0, killers = [];
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      const flagEl = document.getElementById('f-' + id);
+      el.classList.remove('killer', 'warn', 'good');
+      flagEl.classList.remove('show', 'killer', 'warn');
+
+      if (el.value === '') return;
+      const v = parseInt(el.value);
+      const opt = el.options[el.selectedIndex];
+      const killerMsg = opt.getAttribute('data-killer');
+
+      total += v;
+      count++;
+
+      if (killerMsg) {
+        el.classList.add('killer');
+        flagEl.textContent = '⚠ ' + killerMsg;
+        flagEl.classList.add('show', 'killer');
+        killers.push(killerMsg);
+      } else if (v === 1) {
+        el.classList.add('warn');
+        flagEl.textContent = '⚠ This is a weak area — needs attention';
+        flagEl.classList.add('show', 'warn');
+      } else if (v === 3) {
+        el.classList.add('good');
+      }
+    });
+    return { score: count > 0 ? (total / (count * 3)) * 100 : 0, answered: count, total: ids.length, killers };
+  }
+
+  function evaluate() {
+    // Just refresh dropdown highlighting (killer/warn/good colors).
+    // Score and verdict are now only shown after clicking Submit.
+    getPillarScore(questions.data);
+    getPillarScore(questions.hw);
+    getPillarScore(questions.model);
+    getPillarScore(questions.biz);
+  }
+
+  function closeModal() {
+    document.getElementById('modal-backdrop').classList.remove('show');
+  }
+
+  function submitAssessment() {
+    const data = getPillarScore(questions.data);
+    const hw = getPillarScore(questions.hw);
+    const model = getPillarScore(questions.model);
+    const biz = getPillarScore(questions.biz);
+
+    const totalAnswered = data.answered + hw.answered + model.answered + biz.answered;
+    const totalQs = data.total + hw.total + model.total + biz.total;
+
+    // Check if everything is answered
+    if (totalAnswered < totalQs) {
+      const missing = [];
+      if (data.answered < data.total) missing.push('Data preparation (' + (data.total - data.answered) + ' left)');
+      if (hw.answered < hw.total) missing.push('Hardware preparation (' + (hw.total - hw.answered) + ' left)');
+      if (model.answered < model.total) missing.push('Model preparation (' + (model.total - model.answered) + ' left)');
+      if (biz.answered < biz.total) missing.push('Business viability (' + (biz.total - biz.answered) + ' left)');
+      alert('Please complete all questions before submitting.\n\nStill needed:\n• ' + missing.join('\n• '));
+      return;
+    }
+
+    const allKillers = [...data.killers, ...hw.killers, ...model.killers, ...biz.killers];
+    const overall = (data.score + hw.score + model.score + biz.score) / 4;
+
+    // Financial calc
+    const budget = +document.getElementById('budget').value || 0;
+    const benefit = +document.getElementById('benefit').value || 0;
+    const opex = +document.getElementById('opex').value || 0;
+    const horizon = +document.getElementById('horizon').value || 3;
+    const discountRate = +document.getElementById('discount').value || 0;
+
+    // Annual net cash flow = benefit - operating cost
+    const annualNet = benefit - opex;
+    const totalBenefit = annualNet * horizon;
+    const net = totalBenefit - budget;
+    const roi = budget > 0 ? (net / budget) * 100 : 0;
+    const paybackMonths = annualNet > 0 ? (budget / (annualNet / 12)) : 0;
+
+    // NPV & IRR
+    const npv = calcNPV(budget, annualNet, horizon, discountRate);
+    const irr = calcIRR(budget, annualNet, horizon);
+
+    // Project info
+    const projName = document.getElementById('proj-name').value || '(unnamed project)';
+    const today = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    const horizonLabel = horizon < 1
+      ? Math.round(horizon * 12) + ' months'
+      : (horizon === 1 ? '1 year' : horizon + ' years');
+    document.getElementById('proj-info').innerHTML =
+      '<strong>Project:</strong> ' + projName + '<br>' +
+      '<strong>Assessment date:</strong> ' + today + '<br>' +
+      '<strong>Initial investment:</strong> ฿' + budget.toLocaleString() + '<br>' +
+      '<strong>Annual benefit:</strong> ฿' + benefit.toLocaleString() + ' · <strong>Annual cost:</strong> ฿' + opex.toLocaleString() + '<br>' +
+      '<strong>Horizon:</strong> ' + horizonLabel + ' · <strong>Discount rate:</strong> ' + discountRate + '%';
+
+    // Pillar bars
+    const setBar = (barId, scoreId, val) => {
+      const bar = document.getElementById(barId);
+      const sc = document.getElementById(scoreId);
+      bar.style.width = Math.round(val) + '%';
+      sc.textContent = Math.round(val) + '%';
+      if (val >= 70) { bar.style.background = '#97C459'; sc.className = 'pscore high'; }
+      else if (val >= 50) { bar.style.background = '#EF9F27'; sc.className = 'pscore mid'; }
+      else { bar.style.background = '#E24B4A'; sc.className = 'pscore low'; }
+    };
+    setBar('bar-data', 'score-data', data.score);
+    setBar('bar-hw', 'score-hw', hw.score);
+    setBar('bar-model', 'score-model', model.score);
+    setBar('bar-biz', 'score-biz', biz.score);
+
+    // Financial summary
+    document.getElementById('finance-meta').innerHTML =
+      'Based on ' + horizonLabel + ' horizon · Discount rate: ' + discountRate + '% · Annual net cash flow: ' + fmtMoney(annualNet);
+    document.getElementById('sum-invest').textContent = fmtMoney(budget);
+    document.getElementById('sum-benefit').textContent = fmtMoney(totalBenefit);
+    document.getElementById('sum-annual').textContent = fmtMoney(annualNet);
+    const netEl = document.getElementById('sum-net');
+    netEl.textContent = fmtMoney(net);
+    netEl.style.color = net >= 0 ? '#3B6D11' : '#A32D2D';
+    const roiEl = document.getElementById('sum-roi');
+    roiEl.textContent = budget > 0 ? Math.round(roi) + '%' : '—';
+    roiEl.style.color = roi >= 0 ? '#3B6D11' : '#A32D2D';
+    const pbEl = document.getElementById('sum-payback');
+    if (paybackMonths > 0) {
+      pbEl.textContent = paybackMonths < 12
+        ? Math.round(paybackMonths) + ' months'
+        : (paybackMonths / 12).toFixed(1) + ' years';
+    } else {
+      pbEl.textContent = 'Never';
+      pbEl.style.color = '#A32D2D';
+    }
+
+    // NPV cell - positive means project creates value
+    const npvEl = document.getElementById('sum-npv');
+    const npvHint = document.getElementById('sum-npv-hint');
+    npvEl.textContent = fmtMoney(npv);
+    if (npv > 0) {
+      npvEl.style.color = '#085041';
+      npvHint.textContent = '✓ Creates value (positive NPV)';
+      npvHint.style.color = '#085041';
+    } else {
+      npvEl.style.color = '#A32D2D';
+      npvHint.textContent = '✗ Destroys value (negative NPV)';
+      npvHint.style.color = '#A32D2D';
+    }
+
+    // IRR cell - should beat the discount rate
+    const irrEl = document.getElementById('sum-irr');
+    const irrHint = document.getElementById('sum-irr-hint');
+    if (irr === null) {
+      irrEl.textContent = 'N/A';
+      irrHint.textContent = 'Negative cash flow — IRR cannot be computed';
+      irrHint.style.color = '#A32D2D';
+    } else {
+      irrEl.textContent = irr.toFixed(1) + '%';
+      if (irr > discountRate) {
+        irrEl.style.color = '#3C3489';
+        irrHint.textContent = '✓ Beats discount rate (' + discountRate + '%)';
+        irrHint.style.color = '#085041';
+      } else {
+        irrEl.style.color = '#A32D2D';
+        irrHint.textContent = '✗ Below discount rate (' + discountRate + '%)';
+        irrHint.style.color = '#A32D2D';
+      }
+    }
+
+    // Big verdict
+    const bigVerdict = document.getElementById('big-verdict');
+    const bigEmoji = document.getElementById('big-emoji');
+    const bigText = document.getElementById('big-text');
+    const bigScore = document.getElementById('big-score');
+    const issuesSection = document.getElementById('summary-issues-section');
+    const issuesBox = document.getElementById('summary-issues');
+    const issuesTitle = document.getElementById('summary-issues-title');
+    const issuesList = document.getElementById('summary-issues-list');
+    const recText = document.getElementById('recommendation-text');
+
+    bigVerdict.className = 'big-verdict';
+    bigText.className = 'big-text';
+    bigScore.textContent = 'Overall score: ' + Math.round(overall) + '/100 · Risk: ';
+
+    // Decide verdict — use NPV as the rigorous financial test (accounts for time value of money)
+    const financialBlocker = budget > 0 && benefit > 0 && npv < 0;
+
+    if (allKillers.length > 0) {
+      // KILLER triggered → NO-GO
+      bigVerdict.classList.add('stop');
+      bigText.classList.add('stop');
+      bigEmoji.textContent = '🛑';
+      bigText.textContent = '✗ NOT FEASIBLE';
+      bigScore.textContent += 'Critical';
+      issuesSection.style.display = 'block';
+      issuesBox.className = 'summary-blockers';
+      issuesTitle.textContent = '⛔ Critical blockers (' + allKillers.length + ')';
+      issuesList.innerHTML = allKillers.map(k => '<li>' + k + '</li>').join('');
+      recText.textContent = 'DO NOT PROCEED. One or more critical blockers exist that will cause the project to fail. Resolve these issues before reconsidering the project. The most common path forward is to either fix the underlying blocker (e.g., collect data, get sponsor) or cancel the project entirely.';
+    } else if (financialBlocker) {
+      // Negative NPV → NO-GO
+      bigVerdict.classList.add('stop');
+      bigText.classList.add('stop');
+      bigEmoji.textContent = '🛑';
+      bigText.textContent = '✗ NOT FEASIBLE';
+      bigScore.textContent += 'High';
+      issuesSection.style.display = 'block';
+      issuesBox.className = 'summary-blockers';
+      issuesTitle.textContent = '💸 Financial blocker — Negative NPV';
+      const items = ['NPV is ' + fmtMoney(npv) + ' at ' + discountRate + '% discount rate (project destroys value)'];
+      if (irr !== null) items.push('IRR is ' + irr.toFixed(1) + '%, below the ' + discountRate + '% hurdle rate');
+      items.push('Cumulative net cash flow over ' + horizonLabel + ': ' + fmtMoney(net));
+      issuesList.innerHTML = items.map(k => '<li>' + k + '</li>').join('');
+      recText.textContent = 'DO NOT PROCEED. The project fails the NPV test — discounted future cash flows do not recover the investment. Either reduce the investment, increase the expected benefit, lower the annual running cost, or pick a different project. Re-validate the benefit estimate with finance and business stakeholders before reconsidering.';
+    } else if (overall >= 75) {
+      // GO
+      bigVerdict.classList.add('go');
+      bigText.classList.add('go');
+      bigEmoji.textContent = '✅';
+      bigText.textContent = '✓ GO — WORTH PURSUING';
+      bigScore.textContent += 'Low';
+      issuesSection.style.display = 'block';
+      issuesBox.className = 'summary-blockers good';
+      issuesTitle.textContent = '✓ Strong feasibility';
+      const strengths = [];
+      if (data.score >= 75) strengths.push('Data is ready and high quality');
+      if (hw.score >= 75) strengths.push('Infrastructure path is solid');
+      if (model.score >= 75) strengths.push('Team and approach are well-matched');
+      if (biz.score >= 75) strengths.push('Strong business case and sponsorship');
+      if (npv > 0) strengths.push('Positive NPV of ' + fmtMoney(npv) + ' — project creates real economic value');
+      if (irr !== null && irr > discountRate) strengths.push('IRR of ' + irr.toFixed(1) + '% exceeds the ' + discountRate + '% hurdle rate');
+      issuesList.innerHTML = strengths.map(k => '<li>' + k + '</li>').join('');
+      recText.textContent = 'PROCEED WITH CONFIDENCE. All pillars score well and there are no critical blockers. Move to detailed planning: lock in budget approval, finalize team assignments, build the project charter, and define a phased delivery plan with clear milestones.';
+    } else if (overall >= 55) {
+      // CONDITIONAL
+      bigVerdict.classList.add('cond');
+      bigText.classList.add('cond');
+      bigEmoji.textContent = '⚠️';
+      bigText.textContent = '⚠ CONDITIONAL GO';
+      bigScore.textContent += 'Medium';
+      issuesSection.style.display = 'block';
+      issuesBox.className = 'summary-blockers warn';
+      issuesTitle.textContent = '⚠ Areas needing attention';
+      const weak = [];
+      if (data.score < 60) weak.push('Data preparation needs work (score: ' + Math.round(data.score) + '%)');
+      if (hw.score < 60) weak.push('Hardware / infrastructure needs work (score: ' + Math.round(hw.score) + '%)');
+      if (model.score < 60) weak.push('Model / team readiness needs work (score: ' + Math.round(model.score) + '%)');
+      if (biz.score < 60) weak.push('Business case needs strengthening (score: ' + Math.round(biz.score) + '%)');
+      if (weak.length === 0) weak.push('Some weak signals across pillars — review each area for improvement opportunities');
+      issuesList.innerHTML = weak.map(k => '<li>' + k + '</li>').join('');
+      recText.textContent = 'PROCEED WITH CAUTION. The project is viable but has weak areas that must be addressed before full commitment. Recommend running a 6–8 week proof-of-concept (POC) to validate the weakest pillar before full project approval. Set clear success criteria for the POC and revisit this assessment after.';
+    } else {
+      // NO-GO by score
+      bigVerdict.classList.add('stop');
+      bigText.classList.add('stop');
+      bigEmoji.textContent = '🛑';
+      bigText.textContent = '✗ NOT FEASIBLE';
+      bigScore.textContent += 'High';
+      issuesSection.style.display = 'block';
+      issuesBox.className = 'summary-blockers';
+      issuesTitle.textContent = '⛔ Too many weak areas (overall ' + Math.round(overall) + '/100)';
+      const weak = [];
+      if (data.score < 60) weak.push('Data is not ready (' + Math.round(data.score) + '%)');
+      if (hw.score < 60) weak.push('Infrastructure is not ready (' + Math.round(hw.score) + '%)');
+      if (model.score < 60) weak.push('Model / team is not ready (' + Math.round(model.score) + '%)');
+      if (biz.score < 60) weak.push('Business case is too weak (' + Math.round(biz.score) + '%)');
+      issuesList.innerHTML = weak.map(k => '<li>' + k + '</li>').join('');
+      recText.textContent = 'DO NOT PROCEED AT THIS TIME. Multiple pillars score below the feasibility threshold. The project has too many gaps to succeed as currently scoped. Either substantially reduce the project scope to something achievable with current capabilities, or postpone until the major gaps are closed.';
+    }
+
+    // Show modal
+    document.getElementById('modal-backdrop').classList.add('show');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function resetAll() {
+    if (!confirm('Reset all fields?')) return;
+    document.querySelectorAll('select').forEach(s => {
+      if (s.id !== 'horizon') s.selectedIndex = 0;
+    });
+    document.querySelectorAll('input[type=text]').forEach(i => i.value = '');
+    document.getElementById('budget').value = 7000000;
+    document.getElementById('benefit').value = 17500000;
+    document.getElementById('opex').value = 1500000;
+    document.getElementById('discount').value = 8;
+    document.getElementById('horizon').value = '3';
+    evaluate();
+  }
+
+  evaluate();
+</script>
+</body>
+</html>
